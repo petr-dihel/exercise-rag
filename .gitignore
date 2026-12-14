@@ -1,0 +1,26 @@
+.venv/
+.env
+.env.*
+!.env.example
+.~lock.*#
+~$*
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+build/
+dist/
+outputs/
+mlruns/
+mlartifacts/
+*.db
+*.db-shm
+*.db-wal
+# Local experiments, study notes and demo logs
+/research/
+/[Ss][Tt][Uu][Dd][Yy].md
+/kubernetes/requests-*.log
+# Gradio generates component typing stubs on import.
+src/o2_rag/chat_display.pyi

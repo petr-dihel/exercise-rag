@@ -1,0 +1,44 @@
+[project]
+name = "o2-store-rag"
+version = "0.1.0"
+description = "Search O2 store data, compare retrieval methods and answer questions with citations"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "haystack-ai==3.5.0",
+  "gradio==6.33.0",
+  "mlflow==3.18.0",
+  "sentence-transformers==6.3.0",
+  "torch==2.15.0",
+  "python-dotenv>=1,<2",
+  "opentelemetry-haystack==2.0.0",
+  "rapidfuzz==3.14.7",
+  "matplotlib==3.11.2",
+  "tiktoken==0.12.0",
+]
+
+[project.scripts]
+o2-rag = "o2_rag.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/o2_rag"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

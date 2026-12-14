@@ -1,0 +1,5 @@
+# The application checks these inputs byte for byte, including the export's CRLF.
+data/o2-stores-*.json -text -diff linguist-generated=true
+tests/fixtures/*.json -text
+Makefile text eol=lf
+kubernetes/demo text eol=lf

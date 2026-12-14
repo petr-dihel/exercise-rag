@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="$PWD/../.cache/k8s:$PATH"
+export KUBECONFIG="$PWD/../.cache/k8s/config"
+name=o2-demo
+if [[ -f ../.cache/k8s/cluster-name ]]; then
+  name=$(<../.cache/k8s/cluster-name)
+  [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Invalid kind cluster name" >&2; exit 2; }
+fi
+k() { kubectl --context "kind-$name" "$@"; }
+
+case "${1:-}" in
+  create)
+    mkdir -p ../.cache/k8s
+    kind create cluster --name "$name" --config kind.yaml --wait 120s
+    k wait --for=condition=Ready nodes --all --timeout=120s
+    k get nodes
+    ;;
+  build)
+    for version in v1 v2; do
+      docker build --build-arg VERSION="$version" -t "o2-demo:$version" .
+    done
+    kind load docker-image o2-demo:v1 o2-demo:v2 --name "$name"
+    ;;
+  deploy)
+    k apply -f api.yaml
+    k rollout status deployment/api --timeout=90s
+    k apply -f client.yaml
+    k rollout status deployment/client --timeout=90s
+    ;;
+  show)
+    k get nodes
+    k get pods -o wide
+    k logs deployment/client --tail=10
+    ;;
+  inspect)
+    k get service api
+    k get endpointslices -l kubernetes.io/service-name=api
+    k get replicasets -l app=api
+    k get pods -l app=api -o wide
+    ;;
+  pods) k get pods -l app=api -o wide --watch ;;
+  watch) k logs -f deployment/client --tail=5 --timestamps ;;
+  update|rollback)
+    version=v2
+    if [[ "$1" == rollback ]]; then version=v1; fi
+    k set image deployment/api api="o2-demo:$version"
+    k rollout status deployment/api --timeout=90s
+    ;;
+  delete) kind delete cluster --name "$name" ;;
+  *) echo "Usage: $0 create|build|deploy|show|inspect|pods|watch|update|rollback|delete"; exit 2 ;;
+esac
